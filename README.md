@@ -8,7 +8,7 @@
 | --- | --- |
 | [六级](https://yanxun-shark.github.io/review_yanuxn/#cet6) | 28 天复习计划、词汇与作文训练、5 套原创仿真题。听力文字稿和答案可分别展开。 |
 | [概率论](https://yanxun-shark.github.io/review_yanuxn/#probability) | 14 天复习计划、教材 8 章和 10 道例题。可按页定位教材正文、习题和常用分布表。 |
-| [大物](https://yanxun-shark.github.io/review_yanuxn/#physics) | 第 10–15 章的 27 节知识点、67 道课件题和一套 45 分钟自测。题库支持搜索和标记待重做。 |
+| [大物](https://yanxun-shark.github.io/review_yanuxn/#physics) | 第 10–17 章的 37 节知识点、85 道课件题、45 分钟混合卷和 15 分钟近代物理加练。题库支持搜索和标记待重做。 |
 | [章师爱刷题](https://yanxun-shark.github.io/review_yanuxn/practice/) | 3 门思政课共 34 章、1,408 道题。支持顺序练习、随机练习、背题和按题号跳转。 |
 
 ## 学习进度

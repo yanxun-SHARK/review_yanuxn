@@ -1,5 +1,6 @@
 'use strict';
-const {lessons,questions,files,chapters,days,strategy,sprint,drills,mock}=COURSE;
+const {lessons,questions,files,chapters,days,strategy,sprint,drills,mock,quantumMock}=COURSE;
+const sourceCount=Object.keys(files).length;
 const main=document.querySelector('main'), modal=document.querySelector('dialog');
 const modules=[['home','⌂','复习总览'],['plan','▤','复习策略'],['study','▦','复习内容'],['bank','✎','题目讲解'],['traps','△','易错速查'],['mock','◷','限时自测'],['progress','◔','学习进度'],['sources','▧','资料索引']];
 const lessonMap=new Map(lessons.map(l=>[l.id,l]));
@@ -69,10 +70,10 @@ function home(){
  const c=counts(),next=lessons.find(l=>!state.units.has(l.id));
  const nextQ=questions.find(q=>!state.done.has(q.id));
  const go=next?'#unit/'+next.id:nextQ?'#q/'+nextQ.id:'#progress';
- return hd('期末复习总览','电磁学与波动光学 · 第 10–15 章')+
+ return hd('期末复习总览','电磁学、波动光学与近代物理 · 第 10–17 章')+
  '<section class="hero"><div><small>我的进度　'+c.pc+'%</small><h2>'+esc(next?'下一节 · '+next.title:nextQ?'继续练习课件题':'复习任务已完成')+'</h2><p>知识点 '+c.lu+' / '+c.n+'　 ·　习题 '+c.qd+' / '+c.m+'</p>'+link(go,next?'进入知识点 →':nextQ?'继续做题 →':'查看进度 →','button')+'</div><figure><a href="#q/10-2_1" aria-label="阅读圆环轴线电场例题"><canvas id="field-graph" role="img" aria-label="圆环轴上电场大小从中心的零升至峰值，再随距离增加而下降"></canvas></a><figcaption>圆环轴上电场 · 峰值在 x = R/√2</figcaption></figure></section>'+
  h2('按章节复习','#study','全部知识点 ↗')+chapterCards()+
- h2('本轮练习','#bank','全部题目 ↗')+'<div class="box-split"><div class="box"><h3>先写，再对答案</h3>'+row('#q/10-4_1','改选电势零点','静电场 · 参考点')+row('#q/14-2_2','电流在变，线框也在动','电磁感应 · 全导数')+'</div><div class="box"><h3>按时间安排</h3>'+row('#plan','七天复习与两天冲刺','按每天的验收标准推进')+row('#mock','45 分钟混合自测','6 题 · 40 分 · 附自评分细则')+'</div></div>';
+ h2('本轮练习','#bank','全部题目 ↗')+'<div class="box-split"><div class="box"><h3>先写，再对答案</h3>'+row('#q/10-4_1','改选电势零点','静电场 · 参考点')+row('#bank/16','光量子与氢光谱','第 16 章课件题')+row('#bank/17','物质波与量子态','第 17 章课件题')+'</div><div class="box"><h3>按时间安排</h3>'+row('#plan','九天复习与两天冲刺','按每天的验收标准推进')+row('#mock','限时自测','45 分钟混合卷 · 15 分钟近代物理加练')+'</div></div>';
 }
 function graph(){const cn=document.querySelector('#field-graph');if(!cn)return;
  const ratio=window.devicePixelRatio||1,w=cn.clientWidth,h=cn.clientHeight;if(!w||!h)return;cn.width=w*ratio;cn.height=h*ratio;const g=cn.getContext('2d');g.scale(ratio,ratio);
@@ -83,7 +84,7 @@ function graph(){const cn=document.querySelector('#field-graph');if(!cn)return;
  const peak=1/Math.sqrt(2);g.fillStyle='#fae285';g.beginPath();g.arc(xx(peak),yy(2/(3*Math.sqrt(3))),3.5,0,2*Math.PI);g.fill();
  g.font='11px Segoe UI, sans-serif';g.fillStyle='#c9dfc8';g.fillText('E / (kQ/R²)',left+3,12);g.fillText('0',left-9,base+12);g.fillText('x/R',right-15,base+15);
 }
-function plan(){return hd('复习策略','用一道闭卷题判断该先补概念，还是先练计算。')+block(...strategy[0])+h2('七天安排')+days.map(([d,t,tm,a,g,k])=>'<article class="day"><div class="date">'+esc(d)+'<small>'+esc(tm)+'</small></div><div><h3>'+link(k==='mock'||k==='traps'?'#'+k:'#unit/'+k,t)+'</h3><p>'+esc(a)+'</p><small>验收　'+esc(g)+'</small></div></article>').join('')+h2('时间紧时')+sprint.map(x=>block(...x)).join('')+h2('怎样取舍')+strategy.slice(1).map(x=>block(...x)).join('')+'<div class="meta">'+src('s14-7','32–34')+'　'+src('s10-1','31')+'</div>'+dl('01-复习策略');}
+function plan(){return hd('复习策略','用一道闭卷题判断该先补概念，还是先练计算。')+block(...strategy[0])+h2('九天安排')+days.map(([d,t,tm,a,g,k])=>'<article class="day"><div class="date">'+esc(d)+'<small>'+esc(tm)+'</small></div><div><h3>'+link(k==='mock'||k==='traps'?'#'+k:'#unit/'+k,t)+'</h3><p>'+esc(a)+'</p><small>验收　'+esc(g)+'</small></div></article>').join('')+h2('时间紧时')+sprint.map(x=>block(...x)).join('')+h2('怎样取舍')+strategy.slice(1).map(x=>block(...x)).join('')+'<div class="meta">'+src('s14-7','32–34')+'　'+src('s10-1','31')+'</div>'+dl('01-复习策略');}
 const chapterChips=(prefix,cur)=>'<div class="chips">'+link('#'+prefix,'全部',!cur?'active':'')+ids.map(c=>link('#'+prefix+'/'+c,'第 '+c+' 章',c===cur?'active':'')).join('')+'</div>';
 function lesson(l,standalone=false){
  const id=l.id,completed=state.units.has(id),tag='<span class="tag '+(l.level==='重点'?'hot':'')+'">'+l.level+'</span>';
@@ -112,8 +113,10 @@ function results(route){
  list.innerHTML='<p class="summaryline" role="status">'+matches.length+' 道题</p>'+(matches.map(q=>problem(q)).join('')||'<p class="empty">当前条件下没有题目。可以更换关键词或学习状态。</p>');typeset(list);}
 function trapPage(c){const ls=lessons.filter(l=>!chapters[c]||l.chapter===Number(c));return hd('易错速查','考前逐项问自己：我用的公式需要什么条件？')+chapterChips('traps',c)+ls.map(l=>'<article class="box"><h3>'+link('#unit/'+l.id,'§'+l.id+' '+l.title)+'</h3><p class="note">'+rich(l.trap)+'</p><details><summary>核对公式与条件</summary>'+formulaList(l)+'</details><p>'+link('#bank/'+l.id,'用题目验证 →','question-jump')+'</p></article>').join('')+'<div class="links">'+dl('03-易错点')+dl('02-公式速查')+'</div>';}
 function exam(){
- return hd('45 分钟限时自测','原创混合训练 · 6 道题 · 40 分。先闭卷做完，再展开答案评分。')+
- mock.map(([s,t,stem,steps,r,k,check],i)=>'<article class="problem"><div class="meta">第 '+(i+1)+' 题　'+esc(s)+'</div><h3>'+esc(t)+'</h3><p class="stem">'+rich(stem)+'</p><details><summary>答案与得分点</summary>'+solution(steps,check)+'<p><b>自评分　</b>'+esc(r)+'</p>'+link('#unit/'+k,'回看知识点')+'</details></article>').join('')+dl('04-限时自测');
+ const exercises=set=>set.map(([s,t,stem,steps,r,k,check],i)=>'<article class="problem"><div class="meta">第 '+(i+1)+' 题　'+esc(s)+'</div><h3>'+esc(t)+'</h3><p class="stem">'+rich(stem)+'</p><details><summary>答案与得分点</summary>'+solution(steps,check)+'<p><b>自评分　</b>'+esc(r)+'</p>'+link('#unit/'+k,'回看知识点')+'</details></article>').join('');
+ return hd('限时自测','先闭卷做完，再展开答案评分。')+
+ h2('45 分钟混合卷 · 40 分')+exercises(mock)+
+ h2('15 分钟近代物理加练 · 12 分')+exercises(quantumMock)+dl('04-限时自测');
 }
 function exportProgress(){const lines=['# yanxun的大物复习 · 学习进度','',new Date().toLocaleDateString('zh-CN')+' · 总进度 '+counts().pc+'%',''];for(const c of ids){lines.push('## 第 '+c+' 章 · '+chapters[c][0],'');for(const l of lessons.filter(x=>x.chapter===+c))lines.push('- ['+(state.units.has(l.id)?'x':' ')+'] 掌握 §'+l.id+' '+l.title);for(const q of questions.filter(x=>x.chapter===+c))lines.push('- ['+(state.done.has(q.id)?'x':' ')+'] 独立做对 '+q.title+(state.flags.has(q.id)?'（待重做）':''));lines.push('');}const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='大物复习-我的进度.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 function progress(){const st=counts();const flags=questions.filter(q=>state.flags.has(q.id));return hd('学习进度',storageOK?'进度保存在当前浏览器。只在能闭卷完成时勾选。':'浏览器未允许保存，当前进度仅在本次会话有效。')+'<button class="smallbtn" data-export>导出当前进度为 Markdown</button>'+
@@ -124,7 +127,7 @@ function sourcePage(k,page){
  return link('#sources','← 全部资料','back')+hd(f.name,'原文件 · 共 '+f.pages+' 页')+'<div class="box"><h2>第 '+n+' 页</h2><p>'+esc(f.type==='PPT'?'打开演示文稿后，在幻灯片缩略图中定位到所标页。':'打开后按 PDF 文件页序核对题干、图形与解答。')+'</p><div class="actions"><button class="button" data-source="'+k+'" data-page="'+n+'">打开原'+(f.type==='PPT'?'课件':' PDF')+'</button></div></div>'+(k.startsWith('s')?row('#unit/'+k.slice(1),'对应知识点',lessonMap.get(k.slice(1)).title):'');}
 function sources(){return hd('资料索引','按课件的实际节号和文件页序定位。遇到新旧教材题号不一致，先核对题干。')+
  '<div class="box"><h3>原件在「大雾下」文件夹</h3><p>桌面版可直接打开相邻文件夹中的原件。在线版首次打开原件时，选择本机资料文件夹；文件只在本页读取。</p></div>'+
- h2('27 份课件')+lessons.map(l=>row('#source/s'+l.id+'/'+l.pages.match(/\d+/)[0],files['s'+l.id].name,'全 '+files['s'+l.id].pages+' 页 · 重点阅读第 '+l.pages+' 页')).join('')+
+ h2(lessons.length+' 份课件')+lessons.map(l=>row('#source/s'+l.id+'/'+l.pages.match(/\d+/)[0],files['s'+l.id].name,'全 '+files['s'+l.id].pages+' 页 · 重点阅读第 '+l.pages+' 页')).join('')+
  h2('课后答案与专题')+Object.entries(drills).map(([c,blocks])=>'<article class="box"><h3>'+esc(files['p'+c].name)+'</h3>'+blocks.map(([p,t])=>row('#source/p'+c+'/'+p.match(/\d+/)[0],t,'第 '+p+' 页')).join('')+'</article>').join('')+'<div class="box"><h3>接地导体表面电荷分布问题解析</h3>'+[['1–2','外电荷旁的金属球'],['3–4','平行板'],['4–6','同心球与球壳']].map(([p,t])=>row('#source/pground/'+p[0],t,'第 '+p+' 页')).join('')+'</div>'+dl('05-资料索引');}
 function route(){
  const [section,view,item,extra]=location.hash.slice(1).split('/');
@@ -144,8 +147,8 @@ function render(){const {scope,v,k,p}=route();let view,active=v;
 }
 function sourceLink(k,n){const f=files[k];const found=localFiles.get(f.name);let u;if(found){u=URL.createObjectURL(found);}else if(location.protocol==='file:'){u='../'+encodeURIComponent('大雾下')+'/'+encodeURIComponent(f.name);}else{return null;}
  const a=document.createElement('a');a.href=u+(f.type==='PDF'?'#page='+n:'');a.target='_blank';a.rel='noopener';if(found&&f.type==='PPT'){a.download=f.name;}a.textContent=f.type==='PDF'?'查看 PDF 第 '+n+' 页':'打开课件，定位第 '+n+' 页';a.className='button file-open';if(found)setTimeout(()=>URL.revokeObjectURL(u),600000);return a;}
-function showSource(k,n){currentSource=[k,n];const el=document.querySelector('#source-message');el.innerHTML='<h2>'+esc(files[k].name)+'</h2><p>第 '+n+' 页 · '+esc(files[k].type==='PPT'?'PPT 打开后按页码定位。':'PDF 支持按文件页码定位。')+'</p>';const a=sourceLink(k,n);if(a)el.append(a);else el.insertAdjacentHTML('beforeend','<p>请选择桌面「大雾下」文件夹。网页仅匹配这 32 份课程文件，刷新后需要重新选择。</p>');document.querySelector('#file-status').textContent='';if(!modal.open)modal.showModal();}
-document.querySelector('#pick-files').addEventListener('change',e=>{const names=new Set(Object.values(files).map(f=>f.name));localFiles.clear();for(const f of e.target.files)if(names.has(f.name))localFiles.set(f.name,f);if(currentSource){showSource(...currentSource);document.querySelector('#file-status').textContent='已匹配 '+localFiles.size+' / 32 份资料。'+(!localFiles.has(files[currentSource[0]].name)?'所选文件夹缺少本题原件。':'');}e.target.value='';});
+function showSource(k,n){currentSource=[k,n];const el=document.querySelector('#source-message');el.innerHTML='<h2>'+esc(files[k].name)+'</h2><p>第 '+n+' 页 · '+esc(files[k].type==='PPT'?'PPT 打开后按页码定位。':'PDF 支持按文件页码定位。')+'</p>';const a=sourceLink(k,n);if(a)el.append(a);else el.insertAdjacentHTML('beforeend','<p>请选择「大雾下」文件夹。网页在本机匹配 '+sourceCount+' 份课程文件，刷新后需要重新选择。</p>');document.querySelector('#file-status').textContent='';if(!modal.open)modal.showModal();}
+document.querySelector('#pick-files').addEventListener('change',e=>{const names=new Set(Object.values(files).map(f=>f.name));localFiles.clear();for(const f of e.target.files)if(names.has(f.name))localFiles.set(f.name,f);if(currentSource){showSource(...currentSource);document.querySelector('#file-status').textContent='已匹配 '+localFiles.size+' / '+sourceCount+' 份资料。'+(!localFiles.has(files[currentSource[0]].name)?'所选文件夹缺少本题原件。':'');}e.target.value='';});
 main.addEventListener('input',e=>{if(e.target.id==='search'){filterText=e.target.value;results(route().k);}});
 main.addEventListener('change',e=>{if(e.target.id==='bank-status'){bankStatus=e.target.value;results(route().k);}});
 main.addEventListener('click',e=>{const {scope,v}=route();if(Object.hasOwn(SUBJECTS,scope)){onModuleClick(e,SUBJECTS[scope],v);return;}if(e.target.closest('[data-export]')){exportProgress();return;}const source=e.target.closest('[data-source]');if(source){showSource(source.dataset.source,+source.dataset.page);return;}const b=e.target.closest('[data-act]');if(!b)return;

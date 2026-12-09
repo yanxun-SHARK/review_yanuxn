@@ -36,7 +36,7 @@ function portal(){
  const cards=[
   ['cet6','六级','英语六级',SUBJECTS.cet6.lead,moduleCounts(SUBJECTS.cet6)],
   ['probability','概率论','概率论与数理统计',SUBJECTS.probability.lead,moduleCounts(SUBJECTS.probability)],
-  ['physics','大物','大学物理（下）','第 10–15 章、67 道题的分步讲解、公式速查和限时自测。',{done:physics.lu+physics.qd,total:physics.n+physics.m,percent:physics.pc}]
+  ['physics','大物','大学物理（下）','第 10–17 章、'+physics.m+' 道题的分步讲解、公式速查和限时自测。',{done:physics.lu+physics.qd,total:physics.n+physics.m,percent:physics.pc}]
  ];
  return hd(portalTitle,'选择一门开始复习。每门课程的进度单独记录。')+
   '<div class="portal-grid">'+cards.map(([id,label,full,lead,count])=>
