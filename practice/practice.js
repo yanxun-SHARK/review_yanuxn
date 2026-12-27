@@ -3,6 +3,7 @@
 const courses = PRACTICE_BANK.courses;
 const storageKey = 'yanxun-practice-' + PRACTICE_BANK.revision;
 const ui = Object.fromEntries([
+ 'type','choices','essay','draft','reference','solution','grade',
  'course','chapter','mode','position','kind','question','answer','options','feedback',
  'submit','previous','next','answered','right-count','wrong-count','completion','bar','number-grid','storage-label'
 ].map(id => [id, document.getElementById(id)]));
@@ -21,8 +22,9 @@ const mode = () => ui.mode.querySelector('input:checked').value;
 const memo = () => mode() === 'memo';
 const course = () => courses[Number(ui.course.value)];
 const chapter = () => course().chapters[Number(ui.chapter.value)];
-const progressKey = () => ui.course.value + '/' + ui.chapter.value;
-const rows = () => chapter().questions;
+const essay = () => !ui.type.hidden && ui.type.querySelector('input:checked').value === 'essay';
+const progressKey = () => ui.course.value + '/' + ui.chapter.value + (essay() ? '/essay' : '');
+const rows = () => essay() ? MARX_ESSAYS[chapter().title] : chapter().questions;
 const current = () => rows()[index];
 const chapterProgress = () => progress[progressKey()] || {};
 const correct = () => current()[1].split('').sort().join('');
@@ -78,11 +80,8 @@ function answerLabel(answer) {
  return '参考答案：' + answer.split('').join('、');
 }
 
-function render() {
- const [content, answer] = current();
+function renderChoices(content, answer) {
  const [stem, ...parts] = content.split(/\s+([A-H])[.．、]\s*/);
- submitted = false;
- ui.position.textContent = '第 ' + (index + 1) + ' / ' + rows().length + ' 题';
  ui.kind.textContent = answer.length > 1 ? '多选题' : '单选题';
  ui.question.textContent = stem.trim();
  const options = [];
@@ -113,6 +112,28 @@ function render() {
  }
  ui.options.replaceChildren(...options);
  showFeedback('info', memo() ? answerLabel(correct()) : '');
+}
+
+function render() {
+ submitted = false;
+ ui.position.textContent = '第 ' + (index + 1) + ' / ' + rows().length + ' 题';
+ ui.choices.hidden = essay();
+ ui.essay.hidden = !essay();
+ ui.submit.textContent = essay() ? '查看参考答案' : '提交答案';
+ if (essay()) {
+  const [stem, answer] = current();
+  ui.kind.textContent = '思考题';
+  ui.question.textContent = stem;
+  ui.options.replaceChildren();
+  ui.draft.value = '';
+  ui.draft.hidden = memo();
+  ui.reference.hidden = !memo();
+  ui.grade.hidden = memo();
+  ui.solution.textContent = answer;
+  showFeedback('info');
+ } else {
+  renderChoices(...current());
+ }
  ui.submit.disabled = false;
  ui.submit.hidden = memo();
  ui.previous.disabled = index === 0;
@@ -131,12 +152,14 @@ function resetChapter() {
 }
 
 function loadChapters() {
+ ui.type.hidden = !course().title.includes('马克思主义基本原理');
  optionList(ui.chapter, course().chapters, item => item.title);
  resetChapter();
 }
 
 ui.course.addEventListener('change', loadChapters);
 ui.chapter.addEventListener('change', resetChapter);
+ui.type.addEventListener('change', resetChapter);
 ui.mode.addEventListener('change', resetChapter);
 ui.previous.addEventListener('click', () => move(index - 1));
 ui.next.addEventListener('click', () => {
@@ -146,15 +169,40 @@ ui.next.addEventListener('click', () => {
  }
  const next = randomUnanswered();
  if (next >= 0 && next !== index) move(next);
- else showFeedback('info', next < 0 ? '本章已全部作答，可通过答题卡回看。' : '这是本章最后一道未答题。');
+ else showFeedback('info', (next < 0 ? '本章已全部作答，可通过答题卡回看。' : '这是本章最后一道未答题。') +
+  (essay() && ui.reference.hidden ? ' 请先查看参考答案并自评。' : ''));
 });
 ui['number-grid'].addEventListener('click', event => {
  const button = event.target.closest('button[data-index]');
  if (button) move(Number(button.dataset.index));
 });
+function recordResult(result) {
+ const record = chapterProgress();
+ record[index] = result;
+ progress[progressKey()] = record;
+ try {localStorage.setItem(storageKey, JSON.stringify(progress));} catch {
+  ui['storage-label'].textContent = '当前浏览器仅在本次会话记录进度。';
+ }
+ drawProgress();
+}
+
+ui.grade.addEventListener('click', event => {
+ const button = event.target.closest('button[data-result]');
+ if (!button || !essay() || memo() || ui.reference.hidden) return;
+ const result = button.dataset.result;
+ recordResult(result);
+ showFeedback(result, '已记录：' + button.textContent);
+});
+
 ui.answer.addEventListener('submit', event => {
  event.preventDefault();
  if (memo() || submitted) return;
+ if (essay()) {
+  ui.reference.hidden = false;
+  ui.submit.hidden = true;
+  showFeedback('info');
+  return;
+ }
  const selected = [...ui.options.querySelectorAll('input:checked')].map(input => input.value).sort().join('');
  if (!selected) {
   showFeedback('info', '请先选择答案。');
@@ -163,12 +211,7 @@ ui.answer.addEventListener('submit', event => {
  submitted = true;
  const answer = correct();
  const result = selected === answer ? 'correct' : 'wrong';
- const record = chapterProgress();
- record[index] = result;
- progress[progressKey()] = record;
- try {localStorage.setItem(storageKey, JSON.stringify(progress));} catch {
-  ui['storage-label'].textContent = '当前浏览器仅在本次会话记录进度。';
- }
+ recordResult(result);
  for (const input of ui.options.querySelectorAll('input')) {
   input.disabled = true;
   const label = input.closest('label');
@@ -183,7 +226,6 @@ ui.answer.addEventListener('submit', event => {
  }
  showFeedback(result, (result === 'correct' ? '答对了。' : '答案有误。') + answerLabel(answer));
  ui.submit.disabled = true;
- drawProgress();
 });
 
 optionList(ui.course, courses, item => item.title.replace(/^2025自测题｜/, ''));
