@@ -100,6 +100,19 @@ main.practice {
   line-height: 1.55;
 }
 .practice-question h2:focus { outline: none; }
+#type { grid-column: 1 / -1; }
+#type .mode-options { grid-template-columns: repeat(2, 1fr); max-width: 320px; }
+#draft {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--practice-line);
+  border-radius: 8px;
+  font: inherit;
+  line-height: 1.7;
+  resize: vertical;
+}
+#reference { margin-top: 16px; }
+#solution { margin-top: 8px; white-space: pre-line; line-height: 1.85; }
 #options { display: grid; gap: 8px; }
 .practice-option {
   display: grid;

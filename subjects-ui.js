@@ -44,7 +44,7 @@ function portal(){
    '<progress max="100" value="'+count.percent+'" aria-label="'+label+'学习进度"></progress>'+
    '<span class="card-foot"><span>'+count.done+' / '+count.total+' 项已完成</span><b>'+count.percent+'%</b></span></a>'
  ).join('')+'<a class="card portal-card" href="'+practiceEntry.href+'"><h2>'+practiceEntry.title+'</h2>'+
- '<p>3 门题库 · 1,408 道题。支持背题、顺序练习与随机练习。</p><span class="card-foot">进入刷题</span></a></div>';
+ '<p>3 门题库 · 1,507 道题（含马原思考题）。支持背题、顺序练习与随机练习。</p><span class="card-foot">进入刷题</span></a></div>';
 }
 function moduleRail(subject){
  const stats=moduleCounts(subject);
